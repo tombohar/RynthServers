@@ -26,6 +26,9 @@
       Moved out of RynthOracle 2026-10-21 (Hub/): the Dynamic Stamps (IltDynamicStamps, RynthILT's own
                        Quests section page and "/ilt stamps"; SilentKelpie's) and a window for the
                        pet breeding tracker ("/ilt breeding").
+      IltWiki/         the Leaftide wiki quest guide (2026-11-27): opt-in, read with the player's own wiki
+                       login (a bot password, sealed with DPAPI on this PC), for RynthOracle's Guide tab
+                       ("RynthServer.QuestGuide"); "/ilt wiki", /ilt settings > Leaftide wiki quest guide.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -117,6 +120,12 @@
     <Compile Include="$(RynthSuiteRoot)Plugins\RynthCore.Plugin.RynthOracle\Data\TimeText.cs" Link="Shared\Oracle\TimeText.cs" />
     <Compile Include="$(RynthSuiteRoot)Plugins\RynthCore.Plugin.RynthOracle\Data\Csv.cs" Link="Shared\Oracle\Csv.cs" />
     <Compile Include="$(RynthSuiteRoot)Plugins\RynthCore.Plugin.RynthOracle\Data\NavTargets.cs" Link="Shared\Oracle\NavTargets.cs" />
+    <!-- The Leaftide wiki quest guide (IltWiki/, 2026-11-27): "RynthServer.QuestGuide" for RynthOracle's Guide
+         tab (the table and the host side), the guide format, and the shared MediaWiki quest page reader. -->
+    <Compile Include="$(RynthSuiteRoot)Plugins\Shared\RynthServerQuestGuideApi.cs" Link="Shared\RynthServerQuestGuideApi.cs" />
+    <Compile Include="$(RynthSuiteRoot)Plugins\Shared\ServerQuestGuideHost.cs" Link="Shared\ServerQuestGuideHost.cs" />
+    <Compile Include="$(RynthSuiteRoot)Plugins\Shared\QuestGuideData.cs" Link="Shared\QuestGuideData.cs" />
+    <Compile Include="$(RynthSuiteRoot)Plugins\Shared\QuestWikiText.cs" Link="Shared\QuestWikiText.cs" />
   </ItemGroup>
 
   <ItemGroup>

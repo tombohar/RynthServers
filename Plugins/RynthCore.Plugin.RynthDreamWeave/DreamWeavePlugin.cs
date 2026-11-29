@@ -5,6 +5,8 @@
 // The leaderboards (DreamWeaveBoardsHost.cs, 2026-11-15) share these hooks too: each calls its Boards* method;
 // so does the offline bonus tracker (DreamWeaveXpBonusHost.cs, 2026-11-15, its XpBonus* methods), which reads the
 // bank check's [BANK] lines as well and keeps its own /offlinebonus clear of the bank's /b and the boards' /top.
+// The class ability point calculator (DreamWeaveAbilitiesHost.cs, 2026-11-17, its Abilities* methods) too: its page
+// prices points with the bank's banked luminance, and its /abilities points keeps clear of the others as well.
 // The website buttons and verbs (DreamWeaveWebTools.cs) share these hooks: each one below hands off to
 // its Web* method first, so a launch-code line is read whatever the world is and the bank's own gates
 // stay as they were.
@@ -22,6 +24,7 @@ public sealed partial class ServerPackPlugin
         var bankPages = new DreamWeavePages(_bank, () => Active, RunOnTick, CheckBankNow, SaveDreamWeaveSettings);
         pages.AddRange(bankPages.Pages());
         AddBoardsPage(pages);      // DreamWeaveBoardsHost.cs: the Leaderboards page
+        AddAbilitiesPage(pages);   // DreamWeaveAbilitiesHost.cs: the class ability point calculator
         AddCharacterPage(pages);   // DreamWeaveSkills.cs: the Character panel's page
     }
 
@@ -43,6 +46,7 @@ public sealed partial class ServerPackPlugin
         lock (_bank.Gate) _bank.Login(Environment.TickCount64);
         BoardsLogin();
         XpBonusLogin();
+        AbilitiesLogin();
     }
 
     partial void ServerLogout()
@@ -52,6 +56,7 @@ public sealed partial class ServerPackPlugin
         SkillsLogout();
         BoardsLogout();
         XpBonusLogout();
+        AbilitiesLogout();
     }
 
     partial void ServerShutdown()
@@ -69,6 +74,7 @@ public sealed partial class ServerPackPlugin
         if (BoardsChatText(text, chatType)) eat = true;
         // Before the bank: it reads the [BANK] Offline Bonus Time line too (the bank may hide it; it is read anyway).
         if (XpBonusChatText(text, chatType)) eat = true;
+        if (AbilitiesChatText(text, chatType)) eat = true;
         bool ours;
         long? value;
         lock (_bank.Gate)
@@ -86,6 +92,7 @@ public sealed partial class ServerPackPlugin
         if (DreamWeaveBank.IsBalanceCommand(text)) _bank.NoteTypedCommand();
         BoardsChatBar(text);
         XpBonusChatBar(text);
+        AbilitiesChatBar(text);
     }
 
     partial void ServerTick(bool active)
@@ -105,6 +112,7 @@ public sealed partial class ServerPackPlugin
             else lock (_bank.Gate) _bank.NotSent();
         }
         XpBonusTick();   // after the bank and the boards: it goes only when neither just went or is about to
+        AbilitiesTick(); // last: its read keeps clear of all three
     }
 
     /// <summary>The page's Check now (on the tick).</summary>
@@ -130,6 +138,7 @@ public sealed partial class ServerPackPlugin
         }
         BoardsInfoLines(line);
         XpBonusInfoLines(line);
+        AbilitiesInfoLines(line);
         WebInfoLines(line);
     }
 }

@@ -24,6 +24,7 @@ internal static class Program
         DreamWeaveTests.Register(runner);
         DreamWeaveBoardsTests.Register(runner);
         DreamWeaveXpBonusTests.Register(runner);
+        DreamWeaveAbilitiesTests.Register(runner);
         ServerWebOpenTests.Register(runner);
         ServerWebPanelTests.Register(runner);
         DreamWeaveWebTests.Register(runner);

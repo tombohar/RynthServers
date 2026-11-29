@@ -250,6 +250,7 @@ public sealed partial class ServerPackPlugin
         WebCommandVerbs(verbs);   // DreamWeaveWebTools.cs: the website verbs
         BoardsCommandVerbs(verbs); // DreamWeaveBoardsHost.cs: /rserver boards
         XpBonusCommandVerbs(verbs); // DreamWeaveXpBonusHost.cs: /rserver xpbonus
+        AbilitiesCommandVerbs(verbs); // DreamWeaveAbilitiesHost.cs: /rserver abilities
     }
 
     partial void ServerChatCommand(string[] parts, ref bool handled)
@@ -259,6 +260,8 @@ public sealed partial class ServerPackPlugin
         BoardsChatCommand(parts, ref handled);   // DreamWeaveBoardsHost.cs: /rserver boards
         if (handled) return;
         XpBonusChatCommand(parts, ref handled);  // DreamWeaveXpBonusHost.cs: /rserver xpbonus
+        if (handled) return;
+        AbilitiesChatCommand(parts, ref handled);  // DreamWeaveAbilitiesHost.cs: /rserver abilities
         if (handled) return;
         if (parts.Length < 2 || !parts[1].Equals("skills", StringComparison.OrdinalIgnoreCase)) return;
         handled = true;

@@ -3,7 +3,8 @@
 // Drawn in its own window ("/ilt settings"). Shows RynthCore's verdict and reason, this character's
 // Auto / On / Off override, the ILT world names (edited through RynthCore), this character's ILT
 // options (the settings that moved here from RynthAi on 2026-10-20: the Empyrean Handler ring
-// evade, ...; saved in the Hub's state), and every ILT feature with the state RynthILT's Hub read
+// evade, ...; saved in the Hub's state), the Leaftide wiki quest guide's sign-in (IltWiki/IltWikiUi.cs,
+// 2026-11-27), and every ILT feature with the state RynthILT's Hub read
 // from the server (IltSettingsModel has where each comes from).
 // Edits are RynthCore commands, queued for the plugin tick; the next server-list poll shows the
 // result. Render thread only.
@@ -28,6 +29,7 @@ internal sealed class IltSettingsUi
     private readonly Action<string> _runCommand;
     private readonly Func<bool> _refreshFeatures;
     private readonly Func<IltHubController?> _hub;
+    private readonly Action? _renderWiki;
     private string _newName = string.Empty;
     private string _status = string.Empty;
 
@@ -37,12 +39,15 @@ internal sealed class IltSettingsUi
     /// <param name="runCommand">Queues a RynthCore command (run on the plugin tick).</param>
     /// <param name="refreshFeatures">Asks the Hub to read the server's features again; false before it exists.</param>
     /// <param name="hub">This character's Hub (its options live in the Hub's state); null before login.</param>
-    public IltSettingsUi(IltSettingsModel model, Action<string> runCommand, Func<bool> refreshFeatures, Func<IltHubController?>? hub = null)
+    /// <param name="renderWiki">The Leaftide wiki quest guide's part (IltWiki/IltWikiUi.cs); null leaves it out.</param>
+    public IltSettingsUi(IltSettingsModel model, Action<string> runCommand, Func<bool> refreshFeatures, Func<IltHubController?>? hub = null,
+                         Action? renderWiki = null)
     {
         _model = model;
         _runCommand = runCommand;
         _refreshFeatures = refreshFeatures;
         _hub = hub ?? (() => null);
+        _renderWiki = renderWiki;
     }
 
     /// <summary>The standalone window, while open.</summary>
@@ -63,6 +68,11 @@ internal sealed class IltSettingsUi
         ImGui.Separator();
         RenderCharacterOptions();
         ImGui.Separator();
+        if (_renderWiki != null)
+        {
+            _renderWiki();
+            ImGui.Separator();
+        }
         RenderFeatures();
         if (_status.Length > 0)
         {

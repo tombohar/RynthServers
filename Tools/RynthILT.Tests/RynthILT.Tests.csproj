@@ -39,6 +39,8 @@
     <Compile Include="$(RynthSuiteRoot)Tools\RynthCore.RynthAiTests\Harness\Check.cs" Link="Harness\Check.cs" />
     <Compile Include="$(RynthSuiteRoot)Tools\RynthCore.RynthAiTests\Harness\Runner.cs" Link="Harness\Runner.cs" />
     <Compile Include="$(RynthSuiteRoot)Tools\RynthCore.RynthAiHostTests\Fakes\FakeHost.cs" Link="Fakes\FakeHost.cs" />
+    <!-- RynthOracle's reader of "RynthServer.QuestGuide" (WikiGuideTests read RynthILT's published guide as RynthOracle does). -->
+    <Compile Include="$(RynthSuiteRoot)Plugins\Shared\ServerQuestGuideClient.cs" Link="Shared\ServerQuestGuideClient.cs" />
     <!-- The shared reader RynthAi's Crafting tab uses on RynthILT's RynthServer.Profile JSON (ProfileTests),
          Plugins\Shared\EngineServerState.cs, comes with the plugin now (it reads RynthCore's server list). -->
   </ItemGroup>

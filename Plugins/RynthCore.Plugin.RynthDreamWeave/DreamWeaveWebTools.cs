@@ -54,6 +54,7 @@ public sealed partial class ServerPackPlugin
             add(DreamWeaveWeb.UsageLine());
             add(BoardsUsage);   // DreamWeaveBoardsHost.cs
             add(XpBonusUsage);  // DreamWeaveXpBonusHost.cs
+            add(AbilitiesUsage);  // DreamWeaveAbilitiesHost.cs
         }
         catch (Exception)
         {

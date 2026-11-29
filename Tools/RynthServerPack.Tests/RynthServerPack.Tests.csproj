@@ -59,6 +59,9 @@
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\DreamWeaveBoards.cs" Link="DreamWeave\DreamWeaveBoards.cs" />
     <!-- RynthDreamWeave's offline bonus tracker: the server's lines, the read's timing, the clock, the saved reading (pure part). -->
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\DreamWeaveXpBonus.cs" Link="DreamWeave\DreamWeaveXpBonus.cs" />
+    <!-- RynthDreamWeave's class ability point calculator: the price curves, the /abilities points reader (pure part). -->
+    <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\AbilityPointPrices.cs" Link="DreamWeave\AbilityPointPrices.cs" />
+    <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\DreamWeaveAbilityPoints.cs" Link="DreamWeave\DreamWeaveAbilityPoints.cs" />
     <!-- The difficulty tier RynthAelrynth publishes for RynthAi (and the value names, RynthServerProfileApi.cs). -->
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthAelrynth\Aelrynth\AelrynthDifficulty.cs" Link="Aelrynth\AelrynthDifficulty.cs" />
     <Compile Include="$(RynthSuiteRoot)Plugins\Shared\RynthServerProfileApi.cs" Link="Shared\RynthServerProfileApi.cs" />

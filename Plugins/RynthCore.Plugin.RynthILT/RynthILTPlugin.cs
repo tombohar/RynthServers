@@ -44,6 +44,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Threading;
 using ImGuiNET;
 using RynthCore.Plugin.RynthILT.Bounty;
 using RynthCore.Plugin.RynthILT.Hub;
@@ -97,9 +98,15 @@ public sealed class RynthILTPlugin : RynthPluginBase
     private readonly ConcurrentQueue<string> _chatCommands = new();
     private const int MaxQueuedChatCommands = 32;
 
+    // The Leaftide wiki quest guide (IltWiki/, 2026-11-27): opt-in, read with the player's own wiki login,
+    // handed to RynthOracle's Guide tab through "RynthServer.QuestGuide". Created in Initialize.
+    private IltWiki.IltWikiGuide? _wiki;
+    private IltWiki.IltWikiUi? _wikiUi;
+
     public RynthILTPlugin()
     {
-        _settingsUi = new IltSettingsUi(_settingsModel, cmd => QueueChatCommand(cmd), RefreshFeatures, () => _hub);
+        _settingsUi = new IltSettingsUi(_settingsModel, cmd => QueueChatCommand(cmd), RefreshFeatures, () => _hub,
+                                        () => _wikiUi?.Render());
         _fellowshipUi = new IltFellowshipUi(QueueChatCommand);
         IltEngineVerdict.Attach(_settingsModel);
     }
@@ -135,6 +142,11 @@ public sealed class RynthILTPlugin : RynthPluginBase
 
     // "/ilt ..." lines from OnChatBarEnter and RynthAi's forwarded "/ra" verbs, run on the next tick.
     private readonly ConcurrentQueue<string[]> _commands = new();
+    // An "/ilt ..." line RynthILT has no command for, on its way to the server (2026-11-27, report
+    // R-20261127-142518-8004): the server has /ilt commands of its own, and every /ilt line used to
+    // end here as "Unknown command". RunCommand sends it on through the engine's chat parser, which
+    // offers it to OnChatBarEnter again; this lets that one line by, once.
+    private string? _passToServer;
     // "/bounty ..." lines from OnChatBarEnter (typed by the player, or our own coming back through
     // the engine's dispatcher), passed to the tracker before the next chat line or tick.
     private readonly ConcurrentQueue<string> _typedBounty = new();
@@ -163,6 +175,18 @@ public sealed class RynthILTPlugin : RynthPluginBase
             msg.StartsWith("[RynthILT] ", StringComparison.Ordinal) ? msg.Substring(11) : msg);
         _ai = new RynthAiClient(Host);
         _settings = IltSettingsStore.Load();
+        try
+        {
+            _wiki = new IltWiki.IltWikiGuide((text, ok) => { if (ok) ChatLine(text); else ChatFail(text); },
+                                             msg => RynthLog.Write(LogCat.IltQuests, msg))
+            {
+                // RynthOracle's "Its settings" and "/ilt wiki signin" without a saved login: the ILT settings window.
+                OpenSettings = () => _settingsUi.WindowOpen = true,
+            };
+            _wiki.Load();
+            _wikiUi = new IltWiki.IltWikiUi(_wiki);
+        }
+        catch (Exception ex) { RynthLog.Exception(LogCat.IltQuests, ex, "wiki guide"); }
         Host.Log("[RynthILT] Plugin initialized.");
         return 0;
     }
@@ -206,6 +230,7 @@ public sealed class RynthILTPlugin : RynthPluginBase
     {
         SaveBounties();
         StopHub();
+        try { _wiki?.Shutdown(); } catch { }
         HubInterface.Release();
         IltEngineVerdict.Attach(null);
         RynthLog.Shutdown();
@@ -214,12 +239,20 @@ public sealed class RynthILTPlugin : RynthPluginBase
     public override void OnTick()
     {
         try { RynthLog.Pump(); } catch { }
+        try { _wiki?.Tick(); }
+        catch (Exception ex) { RynthLog.Exception(LogCat.IltQuests, ex, "wiki tick"); }
         Reply.Flush();
         if (!_loginComplete) return;
         _ai?.Tick();
         PollServerState(force: false);
         if (_bounties == null) TryStartBounties();
         if (_hub == null) TryStartHub();
+        // The wiki quest guide's once-a-session read, once the Hub knows this is an ILT world (cheap until then).
+        if (_hub != null)
+        {
+            try { _wiki?.OnLogin(_hub.Options.IsIltLikeWorld); }
+            catch (Exception ex) { RynthLog.Exception(LogCat.IltQuests, ex, "wiki login read"); }
+        }
         DrainTypedBounty();
         while (_commands.TryDequeue(out string[]? parts)) RunCommand(parts);
         while (_engineCommands.TryDequeue(out string? engineCommand)) RunEngineCommand(engineCommand);
@@ -571,6 +604,12 @@ public sealed class RynthILTPlugin : RynthPluginBase
         if (!trimmed.Equals("/ilt", StringComparison.OrdinalIgnoreCase)
             && !trimmed.StartsWith("/ilt ", StringComparison.OrdinalIgnoreCase))
             return;
+        string? passing = Interlocked.CompareExchange(ref _passToServer, null, null);
+        if (passing != null && passing.Equals(trimmed, StringComparison.OrdinalIgnoreCase))
+        {
+            Interlocked.CompareExchange(ref _passToServer, null, passing);
+            return;   // ours, sent on to the server: not eaten
+        }
         eat = 1;
         _commands.Enqueue(trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries));
     }
@@ -824,6 +863,20 @@ public sealed class RynthILTPlugin : RynthPluginBase
                     ChatLine("[RynthILT] Dynamic Stamps are an Infinite Leaftide quest line; this world isn't treated as ILT.");
                 return;
             }
+            case "wiki":
+            case "guide":
+            {
+                // "/ilt wiki [status|signin|signout|refresh|address <url>|auto on|off|help]": the Leaftide wiki quest
+                // guide (IltWiki/). Its own replies; never echoes the line (a login typed there stays unsaid).
+                if (_wiki == null) { ChatFail("[RynthILT] The Leaftide wiki quest guide didn't start (see the RynthILT log)."); return; }
+                try { _wiki.HandleCommand(args); }
+                catch (Exception ex)
+                {
+                    RynthLog.Write(LogCat.IltQuests, "wiki command failed: " + ex.GetType().Name);
+                    ChatFail("[RynthILT] Leaftide wiki: that didn't work (" + ex.GetType().Name + ").");
+                }
+                return;
+            }
             case "breeding":
             case "breed":
             {
@@ -851,6 +904,7 @@ public sealed class RynthILTPlugin : RynthPluginBase
                 ChatLine("[RynthILT] /ilt t11 [augs <n|auto>|refresh|item [0xId]] - T11 loot: the /aug wield counters RynthAi's loot rules use, the item-aug override, an item's T11 text (also /ra t11),");
                 ChatLine("[RynthILT] /ilt settings [show|hide|toggle] - the ILT settings: the world verdict, the ILT world names and the server's features (force a server: RynthCore Options > Diagnostics),");
                 ChatLine("[RynthILT] /ilt fellow [show|hide|toggle] - ILT's /fship commands as buttons (also in the Mini Remote's Fellowship section),");
+                ChatLine("[RynthILT] /ilt wiki [status|signin|signout|refresh|address <url>|auto on|off|help] - the Leaftide wiki quest guide for RynthOracle's Guide tab (off until you sign in, in /ilt settings),");
                 ChatLine("[RynthILT] /ilt stamps [show|hide|toggle] - the Dynamic Stamps (also in the Mini Remote's Quests section); /ilt breeding [show|hide|toggle] - pet breeding (also the Mini Remote's Pets > Breeding),");
                 ChatLine("[RynthILT] /ilt trace <category|all|list> [on|off], /ilt debug [on|off].");
                 return;
@@ -868,13 +922,35 @@ public sealed class RynthILTPlugin : RynthPluginBase
         try
         {
             if (!_hub.HandleCommand(verb, args))
+            {
+                // Not one of ours: the server's own (Infinite Leaftide has /ilt commands). A
+                // forwarded "/ra ..." verb stays ours: it never was an /ilt line.
+                if (!fromRa && SendToServer(string.Join(" ", parts))) return;
                 ChatFail($"[RynthILT] Unknown command: {string.Join(" ", parts)}. /ilt help");
+            }
         }
         catch (Exception ex)
         {
             RynthLog.Exception(LogCat.IltHub, ex, "command");
             ChatFail($"[RynthILT] {string.Join(" ", parts)} failed: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// An "/ilt ..." line RynthILT has no command for, sent to the server as typed (its reply comes
+    /// back in chat). False when the engine can't send it (no chat parser): then it is unknown here.
+    /// </summary>
+    private bool SendToServer(string line)
+    {
+        if (!Host.HasInvokeChatParser) return false;
+        Interlocked.Exchange(ref _passToServer, line);
+        bool sent;
+        try { sent = Host.InvokeChatParser(line); }
+        catch { sent = false; }
+        // Whether or not the engine offered it to OnChatBarEnter again, the pass is over.
+        Interlocked.CompareExchange(ref _passToServer, null, line);
+        if (!sent) ChatFail("[RynthILT] RynthCore didn't take: " + line);
+        return true;
     }
 
     /// <summary>"/ilt settings|stamps|breeding|fellow [show|hide|toggle]": the window after it (every command answers, 2026-10-28).</summary>

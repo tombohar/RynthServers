@@ -18,7 +18,9 @@ public static unsafe class PluginExports
     // "RynthILT.Data" v1..v3, the charms list and bank balances with their actions, the pet breeding
     // tracker and the Temple guardians (Plugins/Shared/RynthIltDataApi.cs, DataInterface.cs), and
     // "RynthILT.Server" v1, the Leaftide feature / fellowship / quest bonus profile RynthOracle reads
-    // (Plugins/Shared/RynthIltServerApi.cs, ServerInterface.cs).
+    // (Plugins/Shared/RynthIltServerApi.cs, ServerInterface.cs), and "RynthServer.QuestGuide" v1, the
+    // Leaftide wiki quest guide RynthOracle's Guide tab shows (Plugins/Shared/RynthServerQuestGuideApi.cs,
+    // IltWiki/IltWikiGuide.cs; opt-in, with the player's own wiki login).
     // Fixed signature: void* (const char* iface, uint version).
     [UnmanagedCallersOnly(EntryPoint = "RynthPluginQueryInterface", CallConvs = new[] { typeof(CallConvCdecl) })]
     private static IntPtr QueryInterface(IntPtr ifaceAnsi, uint version)
@@ -31,7 +33,11 @@ public static unsafe class PluginExports
             table = ServerInterface.Query(iface, version);
             if (table != IntPtr.Zero) return table;
             table = ProfileInterface.Query(iface, version);
-            return table != IntPtr.Zero ? table : DataInterface.Query(iface, version);
+            if (table != IntPtr.Zero) return table;
+            // "RynthServer.QuestGuide" v1: the Leaftide wiki quest guide for RynthOracle (IltWiki/IltWikiGuide.cs).
+            if (iface == RynthCore.Plugin.Shared.RynthServerQuestGuideApiV1.InterfaceName)
+                return RynthCore.Plugin.Shared.ServerQuestGuideHost.Query(version);
+            return DataInterface.Query(iface, version);
         }
         catch
         {
@@ -51,6 +57,7 @@ public static unsafe class PluginExports
         try { ServerInterface.Release(); } catch { }
         try { ProfileInterface.Release(); } catch { }
         try { DataInterface.Release(); } catch { }
+        try { RynthCore.Plugin.Shared.ServerQuestGuideHost.Release(); } catch { }
         foreach (IntPtr p in new[] { Interlocked.Exchange(ref _bountiesPtr, IntPtr.Zero), Interlocked.Exchange(ref _progressionPtr, IntPtr.Zero),
                      Interlocked.Exchange(ref _statusPtr, IntPtr.Zero), Interlocked.Exchange(ref _sectionsPtr, IntPtr.Zero) })
             if (p != IntPtr.Zero) Marshal.FreeCoTaskMem(p);

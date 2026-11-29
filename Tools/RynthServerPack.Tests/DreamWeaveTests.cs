@@ -126,13 +126,15 @@ internal static class DreamWeaveTests
         Check.Eq(b.Published, (long?)150_000, "the deposit isn't earned");
         b.OnChatLine("[BANK] Luminance: 180,000", t + 130_000);
         Check.Eq(b.Published, (long?)160_000, "earned after it counts");
+        // R-20261125-230220-95f8: earned luminance goes straight into the bank, so a deposit all is a reading
+        // (a meta's "/b d" counted everything earned since the last reading as moved in: Lum/hr 6.6m vs 71m).
         b.OnChatLine("[BANK] Deposited all. Pyreals: 1,000 | Luminance: 230,000 | Keys: 1 | Promissory Notes: 0", t + 140_000);
-        Check.Eq(b.MovedIn, 70_000L, "deposit all: what the bank gained since the reading moved in");
-        Check.Eq(b.Published, (long?)160_000, "deposit all isn't earned");
+        Check.Eq(b.MovedIn, 20_000L, "deposit all moves nothing it can name");
+        Check.Eq(b.Published, (long?)210_000, "what the bank gained before it counts as earned");
         b.OnChatLine("[BANK] Luminance: 30,000", t + 200_000);
-        Check.Eq(b.Published, (long?)0, "spending from the bank is a drop (readers don't count drops), never below 0");
+        Check.Eq(b.Published, (long?)10_000, "spending from the bank is a drop (readers don't count drops), never below 0");
         b.OnChatLine("[BANK] Luminance: 35,000", t + 260_000);
-        Check.Eq(b.Published, (long?)5_000, "and what comes after it counts");
+        Check.Eq(b.Published, (long?)15_000, "and what comes after it counts");
     }
 
     private static void Pasted()

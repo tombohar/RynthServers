@@ -183,12 +183,12 @@ internal sealed class DreamWeaveBank
         }
         if ((m = DepositAllLine.Match(line)).Success)
         {
-            // Deposit all: only the new balance. What the bank gained since the last reading moved in.
-            if (TryNumber(m.Groups[1].Value, out long balance))
-            {
-                if (Luminance is long before && balance > before) MovedIn += balance - before;
-                Read(balance, nowMs);
-            }
+            // Deposit all: only the new balance, a reading. Its luminance move isn't counted: earned
+            // luminance goes straight into the bank on DreamWeave, so taking all the bank gained since
+            // the last reading as "moved in" threw away what was earned meanwhile. R-20261125-230220-95f8:
+            // a meta's "/b d" left Lum/hr at 6.6m against 71m banked. The trade: luminance that was on
+            // the character and goes in with it counts as earned once.
+            if (TryNumber(m.Groups[1].Value, out long balance)) Read(balance, nowMs);
             return false;
         }
         return ReplyLine.IsMatch(line) && Ours(nowMs);

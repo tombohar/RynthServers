@@ -31,6 +31,8 @@ internal static class Program
         RynthCore.Plugin.RynthILT.Hub.IltMigration.LegacySharedRoot = Path.Combine(TempRoot, "RynthAi");
         RynthCore.Plugin.RynthILT.RynthLog.Init(default, Path.Combine(TempRoot, "Logs"));
         RynthCore.Plugin.Shared.DataWriteGuard.PluginName = "RynthILT";   // as RynthILTPlugin.Initialize sets it
+        // The wiki quest guide's sealed login, settings and saved guide (each wiki test points it at its own folder).
+        RynthCore.Plugin.RynthILT.IltWiki.WikiLoginStore.FolderOverride = Path.Combine(TempRoot, "Wiki");
 
         var runner = new Runner();
         BountyTests.Register(runner);
@@ -56,6 +58,7 @@ internal static class Program
         ReplyTests.Register(runner);
         RemoteTabTests.Register(runner);
         StampTests.Register(runner);
+        WikiGuideTests.Register(runner);
         BankRosterTests.Register(runner);
         // Before DataApiTests: its last test releases the RynthILT.Data table, which the breeding version test queries.
         BreedingTests.Register(runner);
