@@ -29,6 +29,12 @@ public sealed partial class ServerPackPlugin
 {
     internal const string SkillsWindowId = "skills";
     internal const string SkillsWindowTitle = "DreamWeave Skills";
+    /// <summary>
+    /// Phosphor's graduation cap, the window's bar button (2026-12-04, report R-20261201-172835-d875): with no
+    /// icon the bar drew the title's first letter, a "D" beside RynthDefective's. The glyph is in RynthCore's
+    /// baked set (PhosphorIcons.GraduationCap).
+    /// </summary>
+    internal const string SkillsWindowIcon = "\uE62C";
     private const string ReplaceAcSetting = "skillsReplaceAcCharacter";
     private const string OnePanelSetting = "skillsOnePanelAtATime";
     private const uint EventCharacterTitle = 0x0029, EventUpdateTitle = 0x002B;
@@ -48,7 +54,7 @@ public sealed partial class ServerPackPlugin
         // DrawScale: its size is its own (Ctrl+wheel, 30-250%), 100% = retail's pixels, not the text size.
         // The minimums are small on purpose: the window is in RynthCore's DPI-scaled units, and the panel (retail's
         // own pixels at 100%) fits it to itself; a 310 minimum held it 1.6x wide at 160% display scaling.
-        windows.Add(new ServerWindow(SkillsWindowId, SkillsWindowTitle, "", w, 610, 120, 120, Frameless: true, DrawSkills,
+        windows.Add(new ServerWindow(SkillsWindowId, SkillsWindowTitle, SkillsWindowIcon, w, 610, 120, 120, Frameless: true, DrawSkills,
             FitHeight: true, UnderUi: true, DrawScale: true));
     }
 
