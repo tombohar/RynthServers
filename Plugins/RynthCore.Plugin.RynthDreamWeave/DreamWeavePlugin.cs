@@ -25,6 +25,7 @@ public sealed partial class ServerPackPlugin
         pages.AddRange(bankPages.Pages());
         AddBoardsPage(pages);      // DreamWeaveBoardsHost.cs: the Leaderboards page
         AddAbilitiesPage(pages);   // DreamWeaveAbilitiesHost.cs: the class ability point calculator
+        AddAbilityGuidePage(pages);   // DreamWeaveAbilitiesHost.cs: what each class ability does, by rank and skill
         AddCharacterPage(pages);   // DreamWeaveSkills.cs: the Character panel's page
     }
 

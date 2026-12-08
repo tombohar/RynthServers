@@ -25,6 +25,11 @@ internal static class Program
         DreamWeaveBoardsTests.Register(runner);
         DreamWeaveXpBonusTests.Register(runner);
         DreamWeaveAbilitiesTests.Register(runner);
+        DreamWeaveAbilityGuideTests.Register(runner);
+        DreamWeaveAbilityGuideArcherRogueTests.Register(runner);
+        DreamWeaveAbilityGuideVanguardBerserkerTests.Register(runner);
+        DreamWeaveAbilityGuideArchmageVoidTests.Register(runner);
+        DreamWeaveAbilityGuideBloodSpellswordTests.Register(runner);
         ServerWebOpenTests.Register(runner);
         ServerWebPanelTests.Register(runner);
         DreamWeaveWebTests.Register(runner);

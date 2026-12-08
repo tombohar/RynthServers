@@ -53,6 +53,17 @@ public sealed partial class ServerPackPlugin
         pages.Add(page.Page());
     }
 
+    /// <summary>
+    /// The Ability Guide page (DreamWeave/AbilityGuidePage.cs): what every class ability does by rank and what the player's
+    /// skills add. It reads nothing but the skills, through the Skills panel's reader, and sends nothing.
+    /// </summary>
+    private void AddAbilityGuidePage(List<ServerPage> pages)
+    {
+        var page = new AbilityGuidePage(() => Active, () => _skillsReader.Sheet, () => _skillsReader.ReadDue(),
+            () => _skillsReader.Read(Host), RunOnTick);
+        pages.Add(page.Page());
+    }
+
     /// <summary>The bank check's banked luminance (its own lock, taken alone).</summary>
     private long? AbilitiesBankLuminance()
     {

@@ -62,6 +62,9 @@
     <!-- RynthDreamWeave's class ability point calculator: the price curves, the /abilities points reader (pure part). -->
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\AbilityPointPrices.cs" Link="DreamWeave\AbilityPointPrices.cs" />
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\DreamWeaveAbilityPoints.cs" Link="DreamWeave\DreamWeaveAbilityPoints.cs" />
+    <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\AbilityGuideModel.cs" Link="DreamWeave\AbilityGuideModel.cs" />
+    <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\AbilityGuideSupport.cs" Link="DreamWeave\AbilityGuideSupport.cs" />
+    <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthDreamWeave\DreamWeave\AbilityGuide.*.cs" Link="DreamWeave\%(Filename)%(Extension)" />
     <!-- The difficulty tier RynthAelrynth publishes for RynthAi (and the value names, RynthServerProfileApi.cs). -->
     <Compile Include="..\..\Plugins\RynthCore.Plugin.RynthAelrynth\Aelrynth\AelrynthDifficulty.cs" Link="Aelrynth\AelrynthDifficulty.cs" />
     <Compile Include="$(RynthSuiteRoot)Plugins\Shared\RynthServerProfileApi.cs" Link="Shared\RynthServerProfileApi.cs" />
